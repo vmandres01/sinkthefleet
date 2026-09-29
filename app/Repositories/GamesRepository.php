@@ -16,9 +16,11 @@ class GamesRepository
     }
 
     public function findWaitingGame(): ?Games
-    {
-        return Games::whereNull('jugador_2')->first();
-    }
+{
+    return Games::whereNull('jugador_2')
+        ->latest('game_id')
+        ->first();
+}
 
     public function joinGame(int $gameId, int $gamerId): void
     {

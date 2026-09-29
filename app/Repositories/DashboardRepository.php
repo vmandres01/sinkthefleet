@@ -22,7 +22,7 @@ class DashboardRepository
 
   public function generateShips(): array
 {
-    $ships = []; // array de barcos, cada barco es un array de coordenadas
+    $ships = []; 
     $sizes = [3, 2, 1];
     $board = array_fill(0, 5, array_fill(0, 5, false));
 
@@ -105,18 +105,43 @@ public function shoot(int $gamerId, string $coordinate): string
 }
 
     public function allShipsDestroyed(int $gamerId): bool
-    {
-        $board = Dashboard::where('gamer_id', $gamerId)->first();
-        $ships = json_decode($board->barcos, true);
-        $shots = json_decode($board->disparos_recibidos, true);
-        foreach ($ships as $ship) {
+{
+    $board = Dashboard::where(
+        'gamer_id',
+        $gamerId
+    )->first();
 
-            if (!in_array($ship, $shots)) {
+    if (!$board) {
+        return false;
+    }
+
+    $ships =
+        json_decode(
+            $board->barcos,
+            true
+        ) ?? [];
+
+    $shots =
+        json_decode(
+            $board->disparos_recibidos,
+            true
+        ) ?? [];
+
+
+    foreach ($ships as $ship) {
+
+        foreach ($ship as $cell) {
+
+            if (!in_array($cell, $shots)) {
                 return false;
             }
+
         }
-        return true;
+
     }
+
+    return true;
+}
     
     public function deleteBoard(int $gamerId): void
     {
